@@ -1,6 +1,17 @@
 # AGENTS.md
 
-Instruções técnicas e de contexto para qualquer agente de IA (Codex, Claude Code, OpenCode, Gemini/Antigravity, Cursor etc.) trabalhando neste projeto. Para regras de comportamento e forma de agir, ver `CLAUDE.md`, que vale para todos os agentes. **Claude Code e Codex podem liderar projetos; neste MVP, por decisão explícita, o Codex Goal é o único coordenador.** OpenCode e Gemini/Antigravity são executores opcionais do agente líder, conforme franquias disponíveis, permissões e vantagem real. Nenhuma liderança paralela neste Goal.
+<!-- PAPEIS-AGENTES-2026-12-02 -->
+## Papéis dos agentes (padrão de 02/12/2026, atualizado em 17/12/2026; vale sobre qualquer regra abaixo)
+- **Claude Code:** cérebro e agente principal; planeja, decide, delega e confere.
+- **Codex (ChatGPT):** chefe de gabinete do Claude Code. Faz auditoria, segundo braço e tarefa complexa; nunca trabalho braçal. Só assume como agente principal em modo contingência: trabalho urgente, limite do Claude Code baixo e autorização do Toninho ("modo Codex"). Geração de imagem por IA continua só do Codex.
+- **Subagentes:** OMP (oh-my-pi, `omp`) com modelos do xKiro (skill `roteamento-omp`) para resumos, pesquisas na internet, coleta de dados e trabalho de muitos tokens e pouco raciocínio. Nunca Claude como subagente.
+- **Antes de delegar ao OMP:** invoque `roteamento-omp`: você escolhe o papel do modelo e a chamada (`omp -p --model <papel>` ou `orca agent launch --agent omp --model <papel>`). Papéis: `default`/`task`/`vision` = minimax-m3.1-flash; `smol`/`commit` = gpt-6-luna; `slow`/`plan` = gpt-6.2-sol:high; `advisor` = glm-5.4. Pesquisa na internet: siga a ordem e as condições da skill `pesquisa-web`; a coleta delegada usa um worker OMP do Orca com as ferramentas necessárias.
+- **Skills do SuperPowers:** antes de agir, use as skills do SuperPowers que forem relevantes (brainstorming, writing-plans, systematic-debugging, test-driven-development, verification-before-completion, entre outras). Quando mandarem despachar subagente, siga `subagentes-codex-omp`. Instrução do Toninho e regras do projeto prevalecem.
+- **Antigravity e OpenCode Go:** fora desde 17/12/2026 (Antigravity com tokens limitados; assinatura do OpenCode Go encerrada). Não delegar a eles.
+- Este bloco substitui qualquer regra de liderança ou delegação mais antiga neste arquivo que o contradiga (ex.: "Codex lidera", "Antigravity primeiro", "Codex como executor"). Regras de segurança, dinheiro e dados do projeto continuam valendo.
+<!-- /PAPEIS-AGENTES-2026-12-02 -->
+
+Instruções técnicas e de contexto para qualquer agente de IA (Codex, Claude Code, OpenCode, Gemini/Antigravity, Cursor etc.) trabalhando neste projeto. Para regras de comportamento e forma de agir, ver `CLAUDE.md`, que vale para todos os agentes. Claude Code coordena. Codex apoia com auditoria, segunda opinião e tarefas complexas, e coordena somente em modo contingência autorizado. OMP com xKiro executa tarefas delimitadas via `roteamento-omp`. Antigravity entra só em última instância. Nenhuma liderança paralela.
 
 ## Visão geral do projeto
 
@@ -31,7 +42,7 @@ O agente que retoma começa por `AGENTS.md`, `CLAUDE.md` e `HANDOFF.md`, depois 
 - **Banco de dados/backend/servidor:** não há; proibidos no MVP. A fonte de verdade é um plano Markdown canônico por workspace/worktree selecionado.
 - **Interface visual:** painel lateral direito, checklist vertical somente leitura, fases/subtarefas, percentual geral e por fase; sem Kanban.
 - **Skill oficial obrigatória:** `orca-plugin-authoring`; usar a skill já disponível e consultar referências da instalação atual antes de modificar o plugin.
-- **Liderança:** tanto Claude Code quanto Codex podem coordenar projetos. **Exceção específica deste MVP:** liderança exclusiva do Codex Goal; Claude Code não inicia outra coordenação em paralelo.
+- **Liderança:** Claude Code coordena. Codex apoia com auditoria, segunda opinião e tarefas complexas, e coordena somente em modo contingência autorizado. OpenCode Go executa tarefas delimitadas. Antigravity entra só em última instância.
 - **Execução delegada:** OpenCode Go e Gemini/Antigravity são **opções subordinadas** ao agente principal, escolhidas conforme franquias restantes, capacidade, custo de supervisão e meios de acesso permitidos. **Nunca** utilizar acesso pessoal ao Antigravity por wrappers de terceiros não autorizados; se não houver integração oficial habilitada, deixar Gemini de fora e prosseguir com OpenCode/Codex.
 - **Modelos preferenciais de execução delegada:** DeepSeek V4.1 Flash (parsing, testes e tarefas simples, se privacidade permitir); GLM-5.3-Flash (UI e TSX); GLM-5.3 (integração/raciocínio difícil); Kimi K2.7 Code (alternativa para código difícil). Verificar IDs e disponibilidade reais antes de usar.
 - **Orçamento:** teto inicial sugerido para Goal de 40.000 tokens, se suportado e autorizado; não é previsão nem inclui necessariamente os tokens externos do OpenCode Go. Extra Usage proibido sem aprovação.
@@ -102,18 +113,18 @@ Não executar comandos perigosos, `--dangerously-skip-permissions` ou instalaç�
 
 ## Divisão Claude Code / Codex × OpenCode Go / Gemini e economia de limite
 
-**Regra geral:** tanto **Claude Code** quanto **Codex** podem assumir a liderança de projetos. O agente líder planeja, decide, delega e valida. **Regra específica deste projeto:** o **Codex Goal** é o coordenador único do MVP; Claude Code não assume a liderança enquanto esse Goal estiver ativo. O líder pode delegar a OpenCode Go ou Gemini/Antigravity conforme limite disponível e economia provável, sem passar a eles a responsabilidade final.
+**Regra geral:** Claude Code coordena e responde pelo resultado. Codex apoia com auditoria, segunda opinião e tarefas complexas, e coordena somente em modo contingência autorizado. OpenCode Go executa tarefas delimitadas. Antigravity entra só em última instância. O agente principal pode delegar sem passar a ele a responsabilidade final.
 
 ### Ordem de delegação
-1. **Codex Goal direto:** decisões de arquitetura, mudanças pequenas, integração final, aceite A1–A12 e segurança. Não delegar se preparar o executor custar mais que a tarefa.
-2. **OpenCode Go, preferencial na execução delegada:** no máximo **2 delegações substantivas** no MVP e **1 executor por vez**. Usar DeepSeek V4.1 Flash para parsing/testes (se permitido), GLM-5.3-Flash para TSX, GLM-5.3 para integração difícil e Kimi K2.7 Code apenas para dificuldade de programação justificada. Confirmar **IDs e limites reais**, sem supor cotas separadas.
-3. **Gemini/Antigravity, alternativa condicionada:** o líder pode escolher Gemini para uma tarefa isolada se houver **interface oficial/autorizada**, franquia confirmada e economia demonstrável. Não usar assinatura pessoal do Antigravity como API de ferramenta terceira nem contornar controles de uso. Sem rota permitida, ignorar Gemini e continuar sem bloqueio.
-4. **Claude Code:** apto a liderar outros projetos; neste MVP só atua se convocado pontualmente pelo Codex Goal, sem abrir outro fluxo.
+1. **Claude Code direto:** decisões de arquitetura, integração final, aceite A1–A12 e segurança. Não delegar se preparar o executor custar mais que a tarefa.
+2. **OpenCode Go, execução delimitada:** no máximo **2 delegações substantivas** no MVP e **1 executor por vez**. Usar DeepSeek V4.1 Flash para parsing/testes (se permitido), GLM-5.3-Flash para TSX, GLM-5.3 para integração difícil e Kimi K2.7 Code apenas para dificuldade de programação justificada. Confirmar **IDs e limites reais**, sem supor cotas separadas.
+3. **Codex:** auditoria, segunda opinião, tarefa complexa e geração de imagem por IA. Só assume a coordenação em modo contingência autorizado.
+4. **Antigravity — última instância:** o agente principal pode escolher Gemini para uma tarefa isolada só se houver **interface oficial/autorizada**, franquia confirmada e economia demonstrável. Não usar assinatura pessoal do Antigravity como API de ferramenta terceira nem contornar controles de uso. Sem rota permitida, ignorar Gemini e continuar sem bloqueio.
 5. **9router:** verificar somente se já está funcional; não construir pipeline ou reconfigurar ambiente por causa deste plugin.
 
-A delegação recebe arquivos permitidos, tarefa delimitada, critérios e testes; devolve diff, resultado e bloqueios de forma curta. O Codex confere o trabalho antes de marcar a tarefa como concluída. Falhar duas vezes não autoriza automaticamente modelo mais caro: diagnosticar a causa primeiro.
+A delegação recebe arquivos permitidos, tarefa delimitada, critérios e testes; devolve diff, resultado e bloqueios de forma curta. O Claude Code confere o trabalho antes de marcar a tarefa como concluída. Falhar duas vezes não autoriza automaticamente modelo mais caro: diagnosticar a causa primeiro.
 
-| Fica com o líder deste MVP: Codex Goal | Executor OpenCode Go ou Gemini autorizado (se houver vantagem concreta) |
+| Fica com o Claude Code | Execução delimitada (OpenCode Go) |
 |---|---|
 | Escopo, decisões e encerramento A1–A12 | Parser de fases e testes isolados |
 | Verificação da skill/API e integração do fork | Componente TSX delimitado e seus testes |
@@ -125,12 +136,12 @@ O agente sinaliza **"⚠️ Limite:"** e para **somente** quando houver necessid
 
 Antes de cada nova tentativa: qual critério falha, qual evidência existe, qual a menor correção possível e o que mudou em relação à tentativa anterior? **Duas iterações sem progresso ⇒ interromper a abordagem e registrar o bloqueio.**
 
-### Como gastar menos limite no Codex Goal
+### Como gastar menos limite no Claude Code
 - Abrir com `HANDOFF.md` e o Prompt Mestre; uma meta por thread.
 - Fazer inspeção inicial e plano curto **uma vez**; consultar apenas arquivos relevantes nos próximos passos.
 - Executar testes focalizados antes de suíte completa, evitar revisores e delegações em cadeia.
 - Manter checkpoint curto e não repetir logs; encerrar no primeiro momento em que A1–A12 estiverem comprovados.
-- Usar orçamento inicial conservador; **não aumentar teto automaticamente**, e não confundir limite do Goal com franquia do OpenCode Go.
+- Usar orçamento inicial conservador; **não aumentar teto automaticamente**, e não confundir limite do agente principal com franquia do OpenCode Go.
 
 ## Auditoria cruzada (Claude Code ↔ Codex)
 
